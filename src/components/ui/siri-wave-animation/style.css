@@ -1,0 +1,178 @@
+.blob-container,
+.palette-1 {
+  --blob-1: #984ddf;
+  --blob-2: #4244b7cb;
+  --blob-3: #74dae1f5;
+  --blob-4: #505096;
+}
+
+.blob-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 1000ms ease;
+}
+
+.blob-container::after {
+  position: absolute;
+  width: min(50vw, 50vh);
+  height: min(50vw, 50vh);
+  background: inherit;
+  border-radius: 50%;
+  filter: blur(10rem);
+  transition: background 500ms ease;
+}
+
+.blobs {
+  max-height: 100%;
+}
+
+.blobs svg {
+  position: relative;
+  height: 100%;
+  z-index: 1;
+}
+
+.blobs .blob {
+  animation: rotate 10s infinite alternate ease-in-out; /* Reduced from 25s to 10s */
+  transform-origin: 50% 50%;
+  opacity: 0.7;
+}
+
+.blobs .blob path {
+  animation: blob-anim-1 2s infinite alternate cubic-bezier(0.45, 0.2, 0.55, 0.8); /* Reduced from 5s to 2s */
+  transform-origin: 50% 50%;
+  transform: scale(.85);
+  transition: fill 800ms ease;
+}
+
+.blobs .blob.alt {
+  animation-direction: alternate-reverse;
+  opacity: 0.3;
+}
+
+.blobs .blob-1 path {
+  fill: var(--blob-1);
+  filter: blur(1.5rem);
+}
+
+.blobs .blob-2 {
+  animation-duration: 2s; /* Reduced from 18s to 7s */
+  animation-direction: alternate-reverse;
+}
+
+.blobs .blob-2 path {
+  fill: var(--blob-2);
+  animation-name: blob-anim-2;
+  animation-duration: 4s; /* Reduced from 7s to 3s */
+  filter: blur(0.75rem);
+  transform: scale(0.8);
+  opacity: .7;
+}
+
+.blobs .blob-2.alt {
+  animation-direction: alternate;
+}
+
+.blobs .blob-3 {
+  animation-duration: 5s; /* Reduced from 23s to 10s */
+}
+
+.blobs .blob-3 path {
+  fill: var(--blob-3);
+  animation-name: blob-anim-3;
+  animation-duration: 3s; /* Reduced from 6s to 4s */
+  filter: blur(0.5rem);
+  transform: scale(0.76);
+}
+
+.blobs .blob-4 {
+  animation-duration: 4s; /* Reduced from 31s to 15s */
+  animation-direction: alternate-reverse;
+  opacity: 0.7;
+}
+
+.blobs .blob-4 path {
+  fill: var(--blob-4);
+  animation-name: blob-anim-4;
+  animation-duration: 3s; /* Reduced from 10s to 5s */
+  filter: blur(6rem);
+  transform: scale(0.5);
+}
+
+.blobs .blob-4.alt {
+  animation-direction: alternate;
+  opacity: 0.6;
+}
+
+@keyframes blob-anim-1 {
+  0% {
+    d: path("M 100 600 q 0 -500, 500 -500 t 500 500 t -500 500 T 100 600 z");
+  }
+  30% {
+    d: path("M 100 600 q -50 -400, 500 -500 t 450 550 t -500 500 T 100 600 z");
+  }
+  70% {
+    d: path("M 100 600 q 0 -400, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+  100% {
+    d: path("M 150 600 q 0 -600, 500 -500 t 500 550 t -500 500 T 150 600 z");
+  }
+}
+
+@keyframes blob-anim-2 {
+  0% {
+    d: path("M 100 600 q 0 -400, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+  40% {
+    d: path("M 150 600 q 0 -600, 500 -500 t 500 550 t -500 500 T 150 600 z");
+  }
+  80% {
+    d: path("M 100 600 q -50 -400, 500 -500 t 450 550 t -500 500 T 100 600 z");
+  }
+  100% {
+    d: path("M 100 600 q 100 -600, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+}
+
+@keyframes blob-anim-3 {
+  0% {
+    d: path("M 100 600 q -50 -400, 500 -500 t 450 550 t -500 500 T 100 600 z");
+  }
+  35% {
+    d: path("M 150 600 q 0 -600, 500 -500 t 500 550 t -500 500 T 150 600 z");
+  }
+  75% {
+    d: path("M 100 600 q 100 -600, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+  100% {
+    d: path("M 100 600 q 0 -400, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+}
+
+@keyframes blob-anim-4 {
+  0% {
+    d: path("M 150 600 q 0 -600, 500 -500 t 500 550 t -500 500 T 150 600 z");
+  }
+  30% {
+    d: path("M 100 600 q 100 -600, 500 -500 t 400 500 t -500 500 T 100 600 z");
+  }
+  70% {
+    d: path("M 100 600 q -50 -400, 500 -500 t 450 550 t -500 500 T 100 600 z");
+  }
+  100% {
+    d: path("M 150 600 q 0 -600, 500 -500 t 500 550 t -500 500 T 150 600 z");
+  }
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

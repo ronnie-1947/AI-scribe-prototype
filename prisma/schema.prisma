@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Language {
+  en
+  fr_CA
+}
+
+enum TemplateType {
+  default
+  user
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String   @unique
+  password      String?
+  emailVerified Boolean?
+  image         String?
+  preferedLang  Language @default(en)
+  accounts      Account[]
+  sessions      Session[]
+  consultations Consultation[]
+  templates     Template[]
+  subscription  Subscription?
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verificationtokens")
+}
+
+model Transcript {
+  id             String       @id @default(cuid())
+  consultationId    String       @unique
+  language       Language
+  transcriptText Json?
+  deleted        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  consultation      Consultation    @relation(fields: [consultationId], references: [id])
+
+  @@map("transcripts")
+}
+
+model Note {
+  id             String   @id @default(cuid())
+  consultationId String
+  language       Language
+  clinicalNote   String?
+  isEdited       Boolean?
+  templateId     String?
+  deleted        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  consultation     Consultation   @relation(fields: [consultationId], references: [id])
+  template      Template?   @relation(fields: [templateId], references: [id])
+
+  @@map("notes")
+}
+
+model Consultation {
+  id            String  @id @default(cuid())
+  name          String
+  animalType    String?
+  customerEmail String?
+  customerName  String?
+  userId        String
+  deleted       Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user          User         @relation(fields: [userId], references: [id])
+  notes         Note[]
+  transcripts    Transcript[]
+
+  @@map("consultations")
+}
+
+model Template {
+  id           String       @id @default(cuid())
+  name         String
+  templateText String?
+  type         TemplateType
+  language     Language
+  deleted      Boolean  @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  userId       String
+
+  user          User         @relation(fields: [userId], references: [id])
+  notes         Note[]
+
+  @@map("templates")
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  stripeCustomerId     String
+  stripeSubscriptionId String
+  planType             PlanType
+  billingCycle         BillingCycle
+  status               SubscriptionStatus
+  consultationLimit    Int?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  trialEndsAt          DateTime?
+
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+enum PlanType {
+  BASIC
+  PREMIUM
+  UNLIMITED
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  UNPAID
+}
