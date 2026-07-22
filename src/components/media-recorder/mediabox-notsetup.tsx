@@ -29,7 +29,7 @@ const langObj = {
 
 function MediaBoxNotSetup({ templates }: Props) {
   const [lang, setLang] = useState<Language>(Language.en)
-  const [template, setTemplate] = useState<string>(templates?.[0].id || '')
+  const [template, setTemplate] = useState<string>(templates?.[0]?.id || '')
   const [petOwner, setPetOwner] = useState<string>('')
   const [petType, setPetType] = useState<string>('')
   const [petOwnerEmail, setpetOwnerEmail] = useState<string>('')

@@ -11,7 +11,7 @@ interface DeepgramType {
   disconnectFromDeepgram: () => void
 }
 
-export default function useDeepgram(deepgramKey: string): DeepgramType {
+export default function useDeepgram(): DeepgramType {
   const {
     state: {connection: deepgramConn},
     dispatch
@@ -20,10 +20,19 @@ export default function useDeepgram(deepgramKey: string): DeepgramType {
   const transcriptDispatch = useDispatch()
 
   const connectToDeepgram = async (options: LiveSchema, callback: (connection: LiveClient) => void) => {
-    const deepgram = createClient(deepgramKey)
+    // Short-lived token minted server-side — the API key never reaches the browser
+    const tokenRes = await fetch('/api/deepgram/token', {cache: 'no-store'})
+    if (!tokenRes.ok) {
+      const {error} = (await tokenRes.json().catch(() => ({}))) as {error?: string}
+      throw new Error(`Could not obtain a Deepgram token (${tokenRes.status}): ${error ?? 'unknown error'}`)
+    }
+
+    const {access_token: accessToken} = (await tokenRes.json()) as {access_token: string}
+
+    const deepgram = createClient({accessToken})
     const conn = deepgram.listen.live(options)
 
-    let interval: NodeJS.Timeout | null
+    let interval: NodeJS.Timeout | null = null
 
     conn.addListener(LiveTranscriptionEvents.Open, () => {
       console.log('New deepgram connection initiated: ', conn)

@@ -20,10 +20,6 @@ interface RootProviderProps extends ThemeProviderProps {
   
 }
 
-interface MediaProviderProps extends ProviderProps {
-  deepgramKey: string
-}
-
 function RootProvider({ children }: RootProviderProps) {
   return (
     <SessionProvider>
@@ -38,11 +34,11 @@ function RootProvider({ children }: RootProviderProps) {
   )
 }
 
-export function MediaProvider({ children, deepgramKey }: MediaProviderProps) {
+export function MediaProvider({ children }: ProviderProps) {
   return (
     <MicrophoneContextProvider>
       <DeepgramContextProvider>
-        <MediaRecorderProvider deepgramKey={deepgramKey}>{children}</MediaRecorderProvider>
+        <MediaRecorderProvider>{children}</MediaRecorderProvider>
       </DeepgramContextProvider>
     </MicrophoneContextProvider>
   )

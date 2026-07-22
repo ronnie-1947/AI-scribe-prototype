@@ -14,14 +14,12 @@ export default async function ChatLayout({children}: ChatLayoutProps) {
     redirect('/login')
   }
 
-  const deepgramKey = process.env.DEEPGRAM_API_KEY || ''
-
   return (
     <>
       <Navbar />
       <main className="relative flex h-[calc(100vh_-_theme(spacing.16))] overflow-hidden">
         <SidebarDesktop />
-        <MediaProvider deepgramKey={deepgramKey}>{children}</MediaProvider>
+        <MediaProvider>{children}</MediaProvider>
       </main>
     </>
   )

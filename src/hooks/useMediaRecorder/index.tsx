@@ -11,13 +11,12 @@ import { newAudioData } from '@/redux/reducers/mic-slice'
 import { setToRec } from '@/redux/reducers/app-slice'
 
 interface UseMediaRecorderProps {
-  deepgramKey: string
   setTime: React.Dispatch<React.SetStateAction<number>>
 }
 
-function UseMediaRecorder({ deepgramKey, setTime }: UseMediaRecorderProps) {
+function UseMediaRecorder({ setTime }: UseMediaRecorderProps) {
   const { microphone, connectMicToDeepgram, setMicrophone, setupMicrophone } = useMicrophone()
-  const { connectToDeepgram, disconnectFromDeepgram } = useDeepgram(deepgramKey)
+  const { connectToDeepgram, disconnectFromDeepgram } = useDeepgram()
   const {state: {connection: deepgramConnection}} = useDeepgramContext() //prettier-ignore
   const dispatch = useDispatch()
 
