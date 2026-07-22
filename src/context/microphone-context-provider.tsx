@@ -21,17 +21,25 @@ const MicrophoneContextProvider = ({ children }: MicrophoneContextProviderProps)
   let keepAliveInterval: NodeJS.Timeout | null = null
   let timeInterval: NodeJS.Timeout | null = null
 
+  // Prompts for mic permission — only call this from a user gesture, never on mount
   const setupMicrophone = async () => {
-    const userMedia = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        noiseSuppression: true,
-        echoCancellation: true
-      }
-    })
+    dispatch(changeMicStatus(MicrophoneState.SettingUp))
 
-    const microphone = new MediaRecorder(userMedia)
-    dispatch(changeMicStatus(MicrophoneState.Ready))
-    return microphone
+    try {
+      const userMedia = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          noiseSuppression: true,
+          echoCancellation: true
+        }
+      })
+
+      const microphone = new MediaRecorder(userMedia)
+      dispatch(changeMicStatus(MicrophoneState.Ready))
+      return microphone
+    } catch (err) {
+      dispatch(changeMicStatus(MicrophoneState.Error))
+      throw err
+    }
   }
 
   const connectMicToDeepgram = async (connection: LiveClient, microphone: MediaRecorder, setTime: SetState) => {

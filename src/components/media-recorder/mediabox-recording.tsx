@@ -32,8 +32,7 @@ function MediaBoxRecording({ language }: Props) {
     toggleFinishRecPopover()
   }
 
-  
-  if (!microphone) return null
+  const isRecording = microphone?.state === 'recording'
 
   return (
     <div className="w-full flex justify-center items-center">
@@ -57,9 +56,9 @@ function MediaBoxRecording({ language }: Props) {
               variant={'default'}
               className="mb-2 rounded-full size-11 transition-all hover:size-12 p-0"
             >
-              {microphone.state === 'recording' ? <IconPause className="size-6" /> : <IconPlay className="size-5" />}
+              {isRecording ? <IconPause className="size-6" /> : <IconPlay className="size-5" />}
             </Button>
-            {microphone.state === 'recording' ? 'Pause' : 'Play'}
+            {isRecording ? 'Pause' : 'Play'}
           </span>
         </div>
         <div className="flex relative size-16 items-center text-sm text-slate-600 dark:text-slate-300">

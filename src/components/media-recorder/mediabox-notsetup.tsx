@@ -33,6 +33,7 @@ function MediaBoxNotSetup({ templates }: Props) {
   const [petOwner, setPetOwner] = useState<string>('')
   const [petType, setPetType] = useState<string>('')
   const [petOwnerEmail, setpetOwnerEmail] = useState<string>('')
+  const [micError, setMicError] = useState<string>('')
   const { togglePausePlay, connectMicrophone } = useMediaRecorder()
   const [_, setLocalValue, removeLocalValue] = useLocalStorage()
   const dispatch = useDispatch()
@@ -55,7 +56,17 @@ function MediaBoxNotSetup({ templates }: Props) {
     e.preventDefault()
     if (connectionState === LiveConnectionState.CLOSED) {
       const consultationId = uniqid.process()
-      await connectMicrophone(lang.replace('_', '-'))
+
+      setMicError('')
+      try {
+        // Asks for microphone permission here — on the click, not on page load
+        await connectMicrophone(lang.replace('_', '-'))
+      } catch (err) {
+        console.error(err)
+        setMicError('We could not access your microphone. Allow microphone access in your browser and try again.')
+        return
+      }
+
       dispatch(setToRec()) // Set the app state to recording
 
       // Set value to local storage
@@ -80,6 +91,7 @@ function MediaBoxNotSetup({ templates }: Props) {
           <IconMicrophone />
         </Button>
         <p className="text-slate-500 pt-2">Start a new consultation</p>
+        {micError && <p className="text-red-600 text-sm text-center pt-2 px-4">{micError}</p>}
 
         <div className="w-[98%] xsm:w-full flex flex-col gap-5 p-2 xsm:p-3 border rounded m-5">
           <div className="flex justify-between items-center w-full">
