@@ -1,6 +1,5 @@
 'use client'
 
-import CallAPI from '@/components/auth/callAPI'
 import { DeepgramContextProvider } from '@/context/deepgram-context-provider'
 import MediaRecorderProvider from '@/context/media-recorder-provider'
 import MicrophoneContextProvider from '@/context/microphone-context-provider'
@@ -31,10 +30,7 @@ function RootProvider({ children }: RootProviderProps) {
       <ReduxProvider store={store}>
         <NextThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NextUIProvider>
-            <PopoverContextProvider>
-              <CallAPI />
-              {children}
-            </PopoverContextProvider>
+            <PopoverContextProvider>{children}</PopoverContextProvider>
           </NextUIProvider>
         </NextThemeProvider>
       </ReduxProvider>

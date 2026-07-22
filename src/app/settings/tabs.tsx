@@ -1,21 +1,14 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Tabs, Tab } from '@nextui-org/tabs'
 import AccountSettings from './account-settings'
 import TemplatesSettings from './templates'
 import Membership from './membership'
-import { PlanType } from '@prisma/client'
-import { useSelector } from 'react-redux'
-import { RootState } from '@/redux/store'
 
 interface Props {
-  subscription: {
-    id: string
-    userId: string
-    planType: PlanType
-    trialEndsAt: Date | null
-  } | null
+  notesUsed: number
+  noteLimit: number
   user: {
     name?: string | null
     email?: string | null
@@ -29,31 +22,7 @@ interface Props {
   }
 }
 
-const SettingsTabs = ({ user, subscription }: Props) => {
-  const [managePlanLink, setManagePlanLink] = useState('')
-  const { appKey } = useSelector((state: RootState) => state.app)
-
-  useEffect(() => {
-    if (!appKey || !user.email) return
-    ;(async function () {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_ADDR}/customer-portal`, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${appKey}`
-          },
-          body: JSON.stringify({
-            user_email: user.email
-          })
-        })
-        const stripeLink: { url: string } = await response.json()
-        setManagePlanLink(stripeLink.url)
-      } catch (error) {}
-    })()
-  }, [appKey, user.email])
-
+const SettingsTabs = ({ user, notesUsed, noteLimit }: Props) => {
   return (
     <Tabs aria-label="options" color="primary" variant="bordered">
       <Tab key="profile" title="Profile">
@@ -65,7 +34,7 @@ const SettingsTabs = ({ user, subscription }: Props) => {
         />
       </Tab>
       <Tab key="membership" title="Membership">
-        <Membership subs={subscription} managePlanLink={managePlanLink} />
+        <Membership notesUsed={notesUsed} noteLimit={noteLimit} />
       </Tab>
       <Tab key="templates" title="Templates">
         <TemplatesSettings templates={user.templates} />

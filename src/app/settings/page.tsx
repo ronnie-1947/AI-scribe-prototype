@@ -28,16 +28,16 @@ const Settings = async () => {
 
   if (!user) redirect('/login')
 
-  const subscription = await db.subscription.findFirst({
-    where: { userId: user.id },
-    select: { id: true, planType: true, trialEndsAt: true, userId: true }
+  const notesUsed = await db.note.count({
+    where: { deleted: false, consultation: { userId: user.id } }
   })
+  const noteLimit = Number(process.env.NOTE_GENERATION_LIMIT) || 10
 
   return (
     <>
       <Navbar noSidebar={true} />
       <main className="sm:p-14 px-8 py-14 max-w-screen-xl mx-auto">
-        <SettingsTabs user={{ ...user, password: !!user.password }} subscription={subscription} />
+        <SettingsTabs user={{ ...user, password: !!user.password }} notesUsed={notesUsed} noteLimit={noteLimit} />
       </main>
     </>
   )

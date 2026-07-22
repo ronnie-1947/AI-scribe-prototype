@@ -3,7 +3,6 @@ import Navbar from '@/components/navbar'
 import SidebarDesktop from '@/components/sidebar/sidebar-desktop'
 import {redirect} from 'next/navigation'
 import {MediaProvider} from '../providers'
-import CallAPI from '@/components/auth/callAPI'
 
 interface ChatLayoutProps {
   children: React.ReactNode
