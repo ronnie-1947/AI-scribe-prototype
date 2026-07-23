@@ -5,7 +5,7 @@ import { NextRequest, NextResponse as res } from 'next/server'
 import OpenAI from 'openai'
 import { z } from 'zod'
 
-const NOTE_GENERATION_LIMIT = 10
+const NOTE_GENERATION_LIMIT = Number(process.env.NOTE_GENERATION_LIMIT) || 10
 const TRANSCRIPT_CHAR_BUDGET = 15000
 
 const notesRequestSchema = z.object({

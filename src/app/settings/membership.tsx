@@ -16,10 +16,11 @@ const Membership = ({ notesUsed, noteLimit }: MembershipProps) => {
       <Card className="p-5 md:p-7 mt-1 ">
         <div className="flex-col flex gap-3">
           <p className="text-slate-700 dark:text-slate-200">
-            Free demo — {noteLimit} AI notes included. This is a portfolio demo with no paid plans.
+            Free demo — {noteLimit} recordings included, each with an AI note. This is a portfolio demo with no paid
+            plans.
           </p>
           <p className="text-slate-700 dark:text-slate-200 font-medium">
-            {notesUsed} of {noteLimit} notes used ({remaining} remaining)
+            {notesUsed} of {noteLimit} recordings used ({remaining} remaining)
           </p>
         </div>
       </Card>
