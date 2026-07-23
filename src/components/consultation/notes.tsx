@@ -12,12 +12,16 @@ interface Props {
   transcript: Transcript
 }
 
+const LIMIT_REACHED_MESSAGE = 'Demo limit reached — 10 AI notes per account.'
+const GENERIC_ERROR_MESSAGE = 'Something went wrong generating this note. Please try again.'
+
 function Notes({ note, setNote, transcript }: Props) {
   const searchParams = useSearchParams()
   const templateId = searchParams.get('template')
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (note) return
+    if (note || error) return
 
     (async function () {
       try {
@@ -36,15 +40,29 @@ function Notes({ note, setNote, transcript }: Props) {
           })
         })
 
-        const fetchedNote: Note = await response.json()
+        const data = await response.json()
+
+        if (!response.ok || !data?.clinicalNote) {
+          setError(data?.error === 'limit' ? LIMIT_REACHED_MESSAGE : GENERIC_ERROR_MESSAGE)
+          return
+        }
 
         // Set note state
-        if (setNote) setNote(fetchedNote)
+        if (setNote) setNote(data)
       } catch (error) {
         console.error('ERROR OCCURED', error)
+        setError(GENERIC_ERROR_MESSAGE)
       }
     })()
-  }, [note, setNote, templateId, transcript.consultationId, transcript.id, transcript.language])
+  }, [note, error, setNote, templateId, transcript.consultationId, transcript.id, transcript.language])
+
+  if (error) {
+    return (
+      <ContentBox>
+        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+      </ContentBox>
+    )
+  }
 
   if (!note) {
     return (
