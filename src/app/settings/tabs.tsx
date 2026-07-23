@@ -1,10 +1,12 @@
 'use client'
 
 import React from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Tabs, Tab } from '@nextui-org/tabs'
 import AccountSettings from './account-settings'
 import TemplatesSettings from './templates'
 import Membership from './membership'
+import OpenAiKeySettings from './openai-key'
 
 interface Props {
   notesUsed: number
@@ -23,8 +25,11 @@ interface Props {
 }
 
 const SettingsTabs = ({ user, notesUsed, noteLimit }: Props) => {
+  const tab = useSearchParams().get('tab')
+  const initialTab = ['profile', 'membership', 'openai', 'templates'].includes(tab || '') ? tab! : 'profile'
+
   return (
-    <Tabs aria-label="options" color="primary" variant="bordered">
+    <Tabs aria-label="options" color="primary" variant="bordered" defaultSelectedKey={initialTab}>
       <Tab key="profile" title="Profile">
         <AccountSettings
           name={user?.name || ''}
@@ -35,6 +40,9 @@ const SettingsTabs = ({ user, notesUsed, noteLimit }: Props) => {
       </Tab>
       <Tab key="membership" title="Membership">
         <Membership notesUsed={notesUsed} noteLimit={noteLimit} />
+      </Tab>
+      <Tab key="openai" title="OpenAI">
+        <OpenAiKeySettings />
       </Tab>
       <Tab key="templates" title="Templates">
         <TemplatesSettings templates={user.templates} />

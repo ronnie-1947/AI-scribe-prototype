@@ -110,9 +110,11 @@ export async function POST(request: NextRequest) {
     return res.json({ error: 'Transcript is empty' }, { status: 422 })
   }
 
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey) {
-    return res.json({ error: 'OpenAI is not configured' }, { status: 500 })
+  // Bring-your-own-key: this is a free demo, so we don't use a paid server-side key.
+  // The user's key arrives per-request in a header and is never persisted.
+  const apiKey = request.headers.get('x-openai-key')?.trim()
+  if (!apiKey || !/^sk-[A-Za-z0-9_-]{20,}$/.test(apiKey)) {
+    return res.json({ error: 'no_key' }, { status: 400 })
   }
 
   const openai = new OpenAI({ apiKey })
@@ -128,6 +130,15 @@ export async function POST(request: NextRequest) {
     })
     clinicalNote = completion.choices[0]?.message?.content
   } catch (error) {
+    // Map OpenAI's auth/quota failures to codes the client turns into a friendly prompt.
+    const status = (error as { status?: number })?.status
+    const code = (error as { code?: string })?.code
+    if (status === 401) {
+      return res.json({ error: 'key_invalid' }, { status: 400 })
+    }
+    if (status === 429 || code === 'insufficient_quota') {
+      return res.json({ error: 'insufficient_quota' }, { status: 402 })
+    }
     console.error('OpenAI note generation failed: ', error)
     return res.json({ error: 'Could not generate note' }, { status: 502 })
   }

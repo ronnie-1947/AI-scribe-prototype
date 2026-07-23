@@ -5,6 +5,8 @@ import ContentBox from '../common/content-box'
 import { Note, Transcript } from '@prisma/client'
 import { useSearchParams } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
+import { getOpenAIKey } from '@/lib/openai-key'
+import OpenAiKeyPrompt, { KeyPromptVariant } from './openai-key-prompt'
 
 interface Props {
   note?: Note
@@ -15,13 +17,30 @@ interface Props {
 const LIMIT_REACHED_MESSAGE = 'Demo limit reached — 10 AI notes per account.'
 const GENERIC_ERROR_MESSAGE = 'Something went wrong generating this note. Please try again.'
 
+// Backend error codes that mean "the user needs to sort out their OpenAI key",
+// which we surface as the friendly typewriter prompt rather than a plain error.
+const KEY_ERROR_VARIANTS: Record<string, KeyPromptVariant> = {
+  no_key: 'missing',
+  key_invalid: 'invalid',
+  insufficient_quota: 'quota'
+}
+
 function Notes({ note, setNote, transcript }: Props) {
   const searchParams = useSearchParams()
   const templateId = searchParams.get('template')
   const [error, setError] = useState<string | null>(null)
+  const [keyPrompt, setKeyPrompt] = useState<KeyPromptVariant | null>(null)
 
   useEffect(() => {
-    if (note || error) return
+    if (note || error || keyPrompt) return
+
+    // Bring-your-own-key: this demo has no paid OpenAI key of its own. If the user
+    // hasn't pasted one (Settings → OpenAI), show the prompt instead of calling out.
+    const openaiKey = getOpenAIKey()
+    if (!openaiKey) {
+      setKeyPrompt('missing')
+      return
+    }
 
     (async function () {
       try {
@@ -30,7 +49,8 @@ function Notes({ note, setNote, transcript }: Props) {
           method: 'POST',
           headers: {
             Accept: 'application/json',
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-openai-key': openaiKey
           },
           body: JSON.stringify({
             consultationId: transcript.consultationId,
@@ -43,6 +63,11 @@ function Notes({ note, setNote, transcript }: Props) {
         const data = await response.json()
 
         if (!response.ok || !data?.clinicalNote) {
+          const variant = data?.error ? KEY_ERROR_VARIANTS[data.error] : undefined
+          if (variant) {
+            setKeyPrompt(variant)
+            return
+          }
           setError(data?.error === 'limit' ? LIMIT_REACHED_MESSAGE : GENERIC_ERROR_MESSAGE)
           return
         }
@@ -54,7 +79,11 @@ function Notes({ note, setNote, transcript }: Props) {
         setError(GENERIC_ERROR_MESSAGE)
       }
     })()
-  }, [note, error, setNote, templateId, transcript.consultationId, transcript.id, transcript.language])
+  }, [note, error, keyPrompt, setNote, templateId, transcript.consultationId, transcript.id, transcript.language])
+
+  if (keyPrompt) {
+    return <OpenAiKeyPrompt variant={keyPrompt} />
+  }
 
   if (error) {
     return (
