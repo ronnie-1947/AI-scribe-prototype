@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+// @ts-ignore
 import './globals.css'
 import RootProvider from './providers'
 
@@ -9,8 +10,6 @@ export const metadata: Metadata = {
   title: 'Scribe',
   description: 'Demo application for scribing and producing medical notes'
 }
-
-const apiPassword = process.env.API_PASSWORD || null
 
 export default function RootLayout({
   children

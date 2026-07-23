@@ -11,13 +11,12 @@ import { newAudioData } from '@/redux/reducers/mic-slice'
 import { setToRec } from '@/redux/reducers/app-slice'
 
 interface UseMediaRecorderProps {
-  deepgramKey: string
   setTime: React.Dispatch<React.SetStateAction<number>>
 }
 
-function UseMediaRecorder({ deepgramKey, setTime }: UseMediaRecorderProps) {
+function UseMediaRecorder({ setTime }: UseMediaRecorderProps) {
   const { microphone, connectMicToDeepgram, setMicrophone, setupMicrophone } = useMicrophone()
-  const { connectToDeepgram, disconnectFromDeepgram } = useDeepgram(deepgramKey)
+  const { connectToDeepgram, disconnectFromDeepgram } = useDeepgram()
   const {state: {connection: deepgramConnection}} = useDeepgramContext() //prettier-ignore
   const dispatch = useDispatch()
 
@@ -30,54 +29,41 @@ function UseMediaRecorder({ deepgramKey, setTime }: UseMediaRecorderProps) {
     if (state === 'inactive') microphone.start()
   }
 
-  // Start connecting mic to deepgram
+  // Start connecting mic to deepgram — asks for mic permission the first time it runs,
+  // so it must only ever be called from a user gesture (never on mount)
   const connectMicrophone = useCallback(
     async (language?: string, pause: boolean = false) => {
       console.log('CONNECT MICROPHONE INITIATED')
 
-      if (microphone) {
-        const options: LiveSchema = {
-          model: 'nova-2-medical',
-          smart_format: true,
-          language: language || 'en',
-          filler_words: true
-        }
+      const activeMic = microphone ?? (await setupMicrophone())
+      if (activeMic !== microphone) setMicrophone(activeMic)
 
-        await connectToDeepgram(options, async conn => {
-          const finalMic = await connectMicToDeepgram(conn, microphone, setTime)
-
-          conn.keepAlive()
-          finalMic.start(500)
-          dispatch(setToRec())
-          if (pause) finalMic.pause()
-        })
+      const options: LiveSchema = {
+        model: 'nova-2-medical',
+        smart_format: true,
+        language: language || 'en',
+        filler_words: true
       }
+
+      await connectToDeepgram(options, async conn => {
+        const finalMic = await connectMicToDeepgram(conn, activeMic, setTime)
+
+        conn.keepAlive()
+        finalMic.start(500)
+        dispatch(setToRec())
+        if (pause) finalMic.pause()
+      })
     },
-    [microphone, connectToDeepgram, dispatch, connectMicToDeepgram, setTime]
+    [microphone, connectToDeepgram, dispatch, connectMicToDeepgram, setupMicrophone, setMicrophone, setTime]
   )
 
   const clearMicrophoneConn = async () => {
-    // Stop microphone and deepgram connection
+    // Stop the deepgram connection and hand the mic back to the browser
     disconnectFromDeepgram()
     microphone?.stop()
-    if (!microphone) {
-      const newMicrophone = await setupMicrophone()
-      setMicrophone(newMicrophone)
-    }
+    microphone?.stream.getTracks().forEach(track => track.stop())
+    setMicrophone(null)
   }
-
-  // Initiate microphone on start up
-  useEffect(() => {
-    (async function () {
-      // Stop microphone and deepgram connection
-      disconnectFromDeepgram()
-      microphone?.stop()
-      if (!microphone) {
-        const newMicrophone = await setupMicrophone()
-        setMicrophone(newMicrophone)
-      }
-    })()
-  }, [])
 
   // Get microphone data
   useEffect(() => {

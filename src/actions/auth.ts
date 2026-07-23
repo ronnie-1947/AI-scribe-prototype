@@ -23,22 +23,6 @@ interface SignUpFormState {
   }
 }
 
-export const registerToStripe = async (email: string) => {  
-  const result = await fetch(`${process.env.NEXT_PUBLIC_API_ADDR}/register-user`, {
-    method: 'POST',
-    headers: {
-      accept: 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      email
-    })
-  })
-
-  const customer = await result.json()  
-  return customer
-}
-
 export async function signIn_via_google() {
   await auth.signIn('google', { redirectTo: '/' })
 }
@@ -110,9 +94,6 @@ export async function signUp_via_credentials(formState: LoginFormState, formData
     const user = await db.user.create({
       data: { email: userData.email, name: userData.name, password: hashedPw, emailVerified: false }
     })
-
-    // Register user to stripe
-    await registerToStripe(userData.email)
 
     await auth.signIn('credentials', {
       email: user.email,

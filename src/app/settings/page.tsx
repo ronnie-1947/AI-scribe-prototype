@@ -4,6 +4,7 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import SettingsTabs from './tabs'
 import { db } from '@/db'
+import { getRecordingUsage } from '@/lib/demo-limit'
 
 const Settings = async () => {
   const session = await auth()
@@ -28,16 +29,13 @@ const Settings = async () => {
 
   if (!user) redirect('/login')
 
-  const subscription = await db.subscription.findFirst({
-    where: { userId: user.id },
-    select: { id: true, planType: true, trialEndsAt: true, userId: true }
-  })
+  const usage = await getRecordingUsage(user.id)
 
   return (
     <>
       <Navbar noSidebar={true} />
       <main className="sm:p-14 px-8 py-14 max-w-screen-xl mx-auto">
-        <SettingsTabs user={{ ...user, password: !!user.password }} subscription={subscription} />
+        <SettingsTabs user={{ ...user, password: !!user.password }} notesUsed={usage.used} noteLimit={usage.limit} />
       </main>
     </>
   )

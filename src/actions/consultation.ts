@@ -2,6 +2,7 @@
 
 import { auth } from '@/auth'
 import { db } from '@/db'
+import { getRecordingUsage } from '@/lib/demo-limit'
 import { Language, Consultation } from '@prisma/client'
 import dayjs from 'dayjs'
 import { redirect } from 'next/navigation'
@@ -41,6 +42,18 @@ export async function createConsultation(
 
   if (!session || !session?.user || !session.user.id) {
     return { errors: { _form: ['You must be signed in to do this'] } }
+  }
+
+  const usage = await getRecordingUsage(session.user.id)
+  if (usage.reached) {
+    return {
+      errors: {
+        _form: [
+          'Demo limit reached',
+          `You've used all ${usage.limit} recordings included in this demo. Delete a consultation to free one up.`
+        ]
+      }
+    }
   }
 
   const zodRes = createConsultationSchema.safeParse({ transcript, lang, template, petowner, petownerEmail, petType })

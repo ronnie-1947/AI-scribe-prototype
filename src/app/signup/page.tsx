@@ -5,6 +5,7 @@ import Link from 'next/link'
 import React from 'react'
 import Logo from '@/components/common/logo'
 import ClientOnly from '@/components/common/client-only'
+import MadeByFooter from '@/components/common/made-by-footer'
 import SignUpForm from '@/components/auth/sign-up-form'
 import {auth} from '@/auth'
 import {redirect} from 'next/navigation'
@@ -38,6 +39,10 @@ async function Signup() {
       <Link href="/login" className="flex flex-row gap-1 text-sm text-zinc-400 mt-2">
         Already have an account? <div className="font-semibold underline">Log in</div>
       </Link>
+
+      <div className="mt-auto pt-8">
+        <MadeByFooter />
+      </div>
     </main>
   )
 }

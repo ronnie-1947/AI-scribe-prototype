@@ -10,9 +10,13 @@ import { redirect } from 'next/navigation'
 const templateSchema = z.object({
   template: z
     .string()
-    .min(20)
-    .regex(/^[a-zA-Z\d\s\-.,:!@#$%^&*()<>]*$/, {
-      message: 'Input is invalid. Only alphabets, spaces, dashes and special characters allowed'
+    .trim()
+    .min(20, { message: 'Template must be at least 20 characters.' })
+    .max(10000, { message: 'Template is too long (max 10000 characters).' })
+    // Reject control characters (except tab/newline/carriage return) to block null-byte
+    // and control-char injection. Ordinary punctuation, symbols and accents stay allowed.
+    .refine(value => !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(value), {
+      message: 'Template contains invalid control characters.'
     }),
   name: z
     .string()

@@ -1,7 +1,9 @@
 'use client'
 
-import { useMicrophone } from '@/context/microphone-context-provider'
 import React from 'react'
+import { useSelector } from 'react-redux'
+import type { RootState } from '@/redux/store'
+import { MicrophoneState } from '@/types/microphone_types'
 import { Button } from '../ui/button'
 import { IconCheck, IconPause, IconPlay, IconReset } from '../ui/icons'
 import { useMediaRecorder } from '@/context/media-recorder-provider'
@@ -14,10 +16,10 @@ interface Props {
 }
 
 function MediaBoxRecording({ language }: Props) {
-  const { microphone } = useMicrophone()
   const { togglePausePlay, connectMicrophone } = useMediaRecorder()
   const { openResetPopover, toggleFinishRecPopover } = usePopover()
   const {state: {connectionState}} = useDeepgramContext() //prettier-ignore
+  const micStatus = useSelector((state: RootState) => state.mic.micStatus)
 
   const playButtonHandler = async () => {
     if (connectionState === LiveConnectionState.CLOSED) {
@@ -32,8 +34,7 @@ function MediaBoxRecording({ language }: Props) {
     toggleFinishRecPopover()
   }
 
-  
-  if (!microphone) return null
+  const isRecording = micStatus === MicrophoneState.Open
 
   return (
     <div className="w-full flex justify-center items-center">
@@ -57,9 +58,9 @@ function MediaBoxRecording({ language }: Props) {
               variant={'default'}
               className="mb-2 rounded-full size-11 transition-all hover:size-12 p-0"
             >
-              {microphone.state === 'recording' ? <IconPause className="size-6" /> : <IconPlay className="size-5" />}
+              {isRecording ? <IconPause className="size-6" /> : <IconPlay className="size-5" />}
             </Button>
-            {microphone.state === 'recording' ? 'Pause' : 'Play'}
+            {isRecording ? 'Pause' : 'Play'}
           </span>
         </div>
         <div className="flex relative size-16 items-center text-sm text-slate-600 dark:text-slate-300">

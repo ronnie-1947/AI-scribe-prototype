@@ -20,6 +20,7 @@ import { Input } from '@nextui-org/input'
 
 interface Props {
   templates: TemplateIntro[]
+  recordingsReached?: boolean
 }
 
 const langObj = {
@@ -27,12 +28,13 @@ const langObj = {
   fr_CA: 'FR-CA'
 }
 
-function MediaBoxNotSetup({ templates }: Props) {
+function MediaBoxNotSetup({ templates, recordingsReached = false }: Props) {
   const [lang, setLang] = useState<Language>(Language.en)
-  const [template, setTemplate] = useState<string>(templates?.[0].id || '')
+  const [template, setTemplate] = useState<string>(templates?.[0]?.id || '')
   const [petOwner, setPetOwner] = useState<string>('')
   const [petType, setPetType] = useState<string>('')
   const [petOwnerEmail, setpetOwnerEmail] = useState<string>('')
+  const [micError, setMicError] = useState<string>('')
   const { togglePausePlay, connectMicrophone } = useMediaRecorder()
   const [_, setLocalValue, removeLocalValue] = useLocalStorage()
   const dispatch = useDispatch()
@@ -53,9 +55,23 @@ function MediaBoxNotSetup({ templates }: Props) {
 
   const toggleMic = async (e: FormEvent) => {
     e.preventDefault()
+    if (recordingsReached) {
+      setMicError("You've reached the demo limit of recordings for this account.")
+      return
+    }
     if (connectionState === LiveConnectionState.CLOSED) {
       const consultationId = uniqid.process()
-      await connectMicrophone(lang.replace('_', '-'))
+
+      setMicError('')
+      try {
+        // Asks for microphone permission here — on the click, not on page load
+        await connectMicrophone(lang.replace('_', '-'))
+      } catch (err) {
+        console.error(err)
+        setMicError('We could not access your microphone. Allow microphone access in your browser and try again.')
+        return
+      }
+
       dispatch(setToRec()) // Set the app state to recording
 
       // Set value to local storage
@@ -76,10 +92,18 @@ function MediaBoxNotSetup({ templates }: Props) {
   return (
     <>
       <form onSubmit={toggleMic} className=" w-full xsm:w-96 flex-col flex justify-center items-center">
-        <Button type="submit" variant="default" className="p-4 h-16 w-16 sm:p-5 sm:h-20 sm:w-20 rounded-full">
+        <Button
+          type="submit"
+          variant="default"
+          disabled={recordingsReached}
+          className="p-4 h-16 w-16 sm:p-5 sm:h-20 sm:w-20 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
+        >
           <IconMicrophone />
         </Button>
-        <p className="text-slate-500 pt-2">Start a new consultation</p>
+        <p className="text-slate-500 pt-2">
+          {recordingsReached ? 'Demo recording limit reached' : 'Start a new consultation'}
+        </p>
+        {micError && <p className="text-red-600 text-sm text-center pt-2 px-4">{micError}</p>}
 
         <div className="w-[98%] xsm:w-full flex flex-col gap-5 p-2 xsm:p-3 border rounded m-5">
           <div className="flex justify-between items-center w-full">

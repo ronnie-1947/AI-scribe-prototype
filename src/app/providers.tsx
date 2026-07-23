@@ -1,6 +1,5 @@
 'use client'
 
-import CallAPI from '@/components/auth/callAPI'
 import { DeepgramContextProvider } from '@/context/deepgram-context-provider'
 import MediaRecorderProvider from '@/context/media-recorder-provider'
 import MicrophoneContextProvider from '@/context/microphone-context-provider'
@@ -21,20 +20,13 @@ interface RootProviderProps extends ThemeProviderProps {
   
 }
 
-interface MediaProviderProps extends ProviderProps {
-  deepgramKey: string
-}
-
 function RootProvider({ children }: RootProviderProps) {
   return (
     <SessionProvider>
       <ReduxProvider store={store}>
         <NextThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NextUIProvider>
-            <PopoverContextProvider>
-              <CallAPI />
-              {children}
-            </PopoverContextProvider>
+            <PopoverContextProvider>{children}</PopoverContextProvider>
           </NextUIProvider>
         </NextThemeProvider>
       </ReduxProvider>
@@ -42,11 +34,11 @@ function RootProvider({ children }: RootProviderProps) {
   )
 }
 
-export function MediaProvider({ children, deepgramKey }: MediaProviderProps) {
+export function MediaProvider({ children }: ProviderProps) {
   return (
     <MicrophoneContextProvider>
       <DeepgramContextProvider>
-        <MediaRecorderProvider deepgramKey={deepgramKey}>{children}</MediaRecorderProvider>
+        <MediaRecorderProvider>{children}</MediaRecorderProvider>
       </DeepgramContextProvider>
     </MicrophoneContextProvider>
   )

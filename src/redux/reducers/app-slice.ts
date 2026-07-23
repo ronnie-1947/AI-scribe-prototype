@@ -5,14 +5,8 @@ export enum AppState {
   recording = 'RECORDING'
 }
 
-interface Action {
-  type: string
-  payload: string
-}
-
-const initialState: { appState: AppState; appKey: string | null } = {
-  appState: AppState.steady,
-  appKey: null
+const initialState: { appState: AppState } = {
+  appState: AppState.steady
 }
 
 const appSlice = createSlice({
@@ -24,12 +18,9 @@ const appSlice = createSlice({
     },
     setToRec(state) {
       state.appState = AppState.recording
-    },
-    setAppKey(state, action:Action){
-      state.appKey = action.payload
     }
   }
 })
 
-export const { setToRec, setToSteady, setAppKey } = appSlice.actions
+export const { setToRec, setToSteady } = appSlice.actions
 export default appSlice.reducer

@@ -43,12 +43,12 @@ function RecordingScreen() {
       setLang(Language[language as keyof typeof Language])
     }    
 
-    if (recordingPath === currentPath && microphone && appState === AppState.steady) {
+    if (recordingPath === currentPath && appState === AppState.steady) {
       if (transcript) {
         dispatch(replaceTranscript(transcript))
       }
     }
-  }, [microphone, appState , currentPath, dispatch, getLocalValue])
+  }, [appState , currentPath, dispatch, getLocalValue])
 
   return (
     <div className="flex flex-1 flex-col relative">

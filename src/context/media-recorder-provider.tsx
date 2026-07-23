@@ -4,7 +4,6 @@ import React, {createContext, useContext, useState} from 'react'
 
 interface MediaRecorderProps {
   children: React.ReactNode
-  deepgramKey: string
 }
 
 interface MediaRecorderContextType {
@@ -16,9 +15,9 @@ interface MediaRecorderContextType {
 
 const MediaRecorderContext = createContext<undefined | MediaRecorderContextType>(undefined)
 
-function MediaRecorderProvider({children, deepgramKey}: MediaRecorderProps) {
+function MediaRecorderProvider({children}: MediaRecorderProps) {
   const [time, setTime] = useState(0)
-  const {connectMicrophone, clearMicrophoneConn, togglePausePlay} = UseMediaRecorderHook({deepgramKey, setTime})
+  const {connectMicrophone, clearMicrophoneConn, togglePausePlay} = UseMediaRecorderHook({setTime})
 
   return (
     <MediaRecorderContext.Provider value={{connectMicrophone, clearMicrophoneConn, togglePausePlay, time}}>

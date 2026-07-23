@@ -8,6 +8,7 @@ import FormDivider from '@/components/common/form-divider'
 import GoogleLoginForm from '@/components/auth/google-login-form'
 import Logo from '@/components/common/logo'
 import ClientOnly from '@/components/common/client-only'
+import MadeByFooter from '@/components/common/made-by-footer'
 import {auth} from '@/auth'
 import {redirect} from 'next/navigation'
 
@@ -44,6 +45,10 @@ async function Login() {
       <Link href="/signup" className="flex flex-row gap-1 text-sm text-zinc-400 mt-2">
         No account yet? <div className="font-semibold underline">Sign up</div>
       </Link>
+
+      <div className="mt-auto pt-8">
+        <MadeByFooter />
+      </div>
     </main>
   )
 }
